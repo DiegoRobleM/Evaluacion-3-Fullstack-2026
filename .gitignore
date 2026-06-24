@@ -1,0 +1,19 @@
+# Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Logs
+logs/
+*.log
+
+# Variables de entorno locales (no se sube al repo, solo .env.example)
+.env
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
