@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: citas
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  flyway:
+    enabled: true
+    repair: true
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+logging:
+  level:
+    root: INFO
+    Veterinaria.Citas: INFO
+  file:
+    name: logs/citas.log
+
+# Con Eureka + LoadBalancer, "mascotas" y "trabajadores" se resuelven por
+# nombre de servicio (ver WebClientConfig), no por una URL fija.
+eureka:
+  instance:
+    prefer-ip-address: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
