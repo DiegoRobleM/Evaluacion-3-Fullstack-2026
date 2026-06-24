@@ -1,0 +1,32 @@
+# Perfil PROD: pensado para Render. La URL de la base de datos, credenciales,
+# puerto y la URL de Eureka se inyectan como variables de entorno en el
+# panel de Render (Environment), nunca quedan escritas en este archivo.
+server:
+  port: ${PORT:8082}
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: WARN
+    Veterinaria.Trabajador: INFO
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    # Por defecto se registra con la IP del contenedor (sirve en Docker
+    # Compose). Si en Render el registro por IP no resulta alcanzable entre
+    # servicios, definir en el panel de Render (Environment) el "Internal
+    # hostname" que Render asigna al servicio (Dashboard > servicio > Connect
+    # > Internal) en EUREKA_INSTANCE_HOSTNAME y poner EUREKA_PREFER_IP_ADDRESS=false.
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:${spring.cloud.client.hostname}}
