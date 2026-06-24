@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: gateway
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  cloud:
+    gateway:
+      # Con discovery.locator activado, Gateway tambien podria enrutar de forma
+      # automatica a /<NOMBRE-SERVICIO>/**, pero se definen rutas explicitas
+      # para tener control total sobre los prefijos y que sea facil de explicar.
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: clientes
+          uri: lb://clientes
+          predicates:
+            - Path=/api/v1/clientes/**,/auth/**
+
+        - id: mascotas
+          uri: lb://mascotas
+          predicates:
+            - Path=/api/v1/mascotas/**
+
+        - id: trabajadores
+          uri: lb://trabajadores
+          predicates:
+            - Path=/api/v1/trabajadores/**
+
+        - id: consultas
+          uri: lb://consultas
+          predicates:
+            - Path=/api/v1/consultas/**
+
+        - id: fichas-medicas
+          uri: lb://fichas-medicas
+          predicates:
+            - Path=/api/v1/fichas-medicas/**
+
+        - id: servicios
+          uri: lb://servicios
+          predicates:
+            - Path=/api/v1/servicios/**
+
+        - id: inventario
+          uri: lb://inventario
+          predicates:
+            - Path=/api/v1/inventario/**
+
+        - id: citas
+          uri: lb://citas
+          predicates:
+            - Path=/api/v1/citas/**
+
+        - id: facturacion
+          uri: lb://facturacion
+          predicates:
+            - Path=/api/v1/facturas/**
+
+        - id: notificaciones
+          uri: lb://notificaciones
+          predicates:
+            - Path=/api/v1/notificaciones/**
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway: INFO
+  file:
+    name: logs/gateway.log
