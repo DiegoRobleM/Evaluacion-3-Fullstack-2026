@@ -1,0 +1,318 @@
+# ============================================================
+#  ORQUESTACION LOCAL CON DOCKER - VETERINARIA (10 microservicios
+#  + Eureka Server + API Gateway + MySQL)
+#
+#  Todos los microservicios se ejecutan aqui con el perfil "prod"
+#  (SPRING_PROFILES_ACTIVE=prod), es decir, leyendo su configuracion
+#  100% desde variables de entorno (igual que en Render). Lo unico
+#  que cambia entre este archivo y Render es el VALOR de esas
+#  variables: aqui apuntan a contenedores de esta misma red Docker
+#  (ej. "mysql", "eureka-server"); en Render apuntan a los hosts
+#  publicos de cada servicio.
+#
+#  Uso:
+#    docker compose up -d --build      Levanta todo
+#    docker compose logs -f gateway    Ver logs de un servicio
+#    docker compose down               Apaga todo
+#    docker compose down -v            Apaga y borra los datos de MySQL
+# ============================================================
+
+services:
+
+  # ------------------------------------------------------------
+  # Base de datos unica con las 10 bases (una por microservicio)
+  # ------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: vet-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "3307:3306" # 3307 en el host para no chocar con el MySQL local de Laragon (3306)
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./crear_bases_de_datos.sql:/docker-entrypoint-initdb.d/01-crear-bases.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - vet-network
+
+  # ------------------------------------------------------------
+  # Service Discovery
+  # ------------------------------------------------------------
+  eureka-server:
+    build: ./EurekaServer
+    container_name: vet-eureka-server
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8761
+    ports:
+      - "8761:8761"
+    networks:
+      - vet-network
+
+  # ------------------------------------------------------------
+  # Microservicios de negocio (perfil prod, BD propia, registrados en Eureka)
+  # ------------------------------------------------------------
+  cliente:
+    build: ./Cliente
+    container_name: vet-cliente
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/clientes_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:-clave-secreta-jwt-veterinaria-2025-duoc-uc-segura}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
+    ports:
+      - "8080:8080"
+    networks:
+      - vet-network
+
+  mascota:
+    build: ./Mascota
+    container_name: vet-mascota
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8081
+      DB_URL: jdbc:mysql://mysql:3306/mascotas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8081:8081"
+    networks:
+      - vet-network
+
+  trabajador:
+    build: ./Trabajador
+    container_name: vet-trabajador
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8082
+      DB_URL: jdbc:mysql://mysql:3306/trabajadores_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8082:8082"
+    networks:
+      - vet-network
+
+  consultas:
+    build: ./Consultas
+    container_name: vet-consultas
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8083
+      DB_URL: jdbc:mysql://mysql:3306/consultas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8083:8083"
+    networks:
+      - vet-network
+
+  fichas-medicas:
+    build: ./FichasMedicas
+    container_name: vet-fichas-medicas
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8084
+      DB_URL: jdbc:mysql://mysql:3306/fichas_medicas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8084:8084"
+    networks:
+      - vet-network
+
+  servicios:
+    build: ./Servicios
+    container_name: vet-servicios
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8085
+      DB_URL: jdbc:mysql://mysql:3306/servicios_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8085:8085"
+    networks:
+      - vet-network
+
+  inventario:
+    build: ./Inventario
+    container_name: vet-inventario
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8086
+      DB_URL: jdbc:mysql://mysql:3306/inventario_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8086:8086"
+    networks:
+      - vet-network
+
+  citas:
+    build: ./Citas
+    container_name: vet-citas
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8087
+      DB_URL: jdbc:mysql://mysql:3306/citas_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8087:8087"
+    networks:
+      - vet-network
+
+  facturacion:
+    build: ./Facturacion
+    container_name: vet-facturacion
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8088
+      DB_URL: jdbc:mysql://mysql:3306/facturacion_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8088:8088"
+    networks:
+      - vet-network
+
+  notificaciones:
+    build: ./Notificaciones
+    container_name: vet-notificaciones
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8089
+      DB_URL: jdbc:mysql://mysql:3306/notificaciones_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8089:8089"
+    networks:
+      - vet-network
+
+  # ------------------------------------------------------------
+  # API Gateway: unica puerta de entrada (puerto 8090)
+  # ------------------------------------------------------------
+  gateway:
+    build: ./Gateway
+    container_name: vet-gateway
+    restart: unless-stopped
+    depends_on:
+      eureka-server:
+        condition: service_started
+      cliente:
+        condition: service_started
+      mascota:
+        condition: service_started
+      trabajador:
+        condition: service_started
+      consultas:
+        condition: service_started
+      fichas-medicas:
+        condition: service_started
+      servicios:
+        condition: service_started
+      inventario:
+        condition: service_started
+      citas:
+        condition: service_started
+      facturacion:
+        condition: service_started
+      notificaciones:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PORT: 8090
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8090:8090"
+    networks:
+      - vet-network
+
+networks:
+  vet-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
