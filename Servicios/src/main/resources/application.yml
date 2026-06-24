@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: servicios
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  flyway:
+    enabled: true
+    repair: true
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+logging:
+  level:
+    root: INFO
+    Veterinaria.Servicios: INFO
+  file:
+    name: logs/servicios.log
+
+eureka:
+  instance:
+    prefer-ip-address: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
