@@ -1,0 +1,8 @@
+# Perfil DEV: Eureka corre en localhost:8761 para que todos los
+# microservicios locales se registren contra el mismo host.
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: localhost

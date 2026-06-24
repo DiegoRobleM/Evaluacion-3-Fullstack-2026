@@ -1,0 +1,13 @@
+# Perfil PROD: pensado para Render. El hostname publico y el puerto se
+# inyectan como variables de entorno; los demas microservicios desplegados
+# en Render deben apuntar su EUREKA_URL a este servicio.
+server:
+  port: ${PORT:8761}
+
+eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+
+logging:
+  level:
+    root: WARN
