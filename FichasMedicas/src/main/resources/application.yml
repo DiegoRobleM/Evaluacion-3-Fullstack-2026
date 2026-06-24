@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: fichas-medicas
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  flyway:
+    enabled: true
+    repair: true
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+logging:
+  level:
+    root: INFO
+    Veterinaria.FichasMedicas: INFO
+  file:
+    name: logs/fichas-medicas.log
+
+eureka:
+  instance:
+    prefer-ip-address: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
