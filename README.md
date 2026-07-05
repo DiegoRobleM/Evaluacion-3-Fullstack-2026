@@ -13,7 +13,7 @@ Proyecto de la asignatura **DSY1103 - Desarrollo FullStack 1**, Evaluación Parc
 | Valentina Martinoli  | Desarrollador |
 | Diego Roble          | Desarrollador |
 
-Tablero Trello: ver `TRELLO.md`.
+Tablero Trello: gestionado en línea durante el desarrollo del proyecto.
 
 ---
 
@@ -349,8 +349,8 @@ veterinaria/
 ├── .gitignore
 ├── README.md
 ├── RENDER_DEPLOY.md
-├── DEFENSA.md
-├── TRELLO.md
+├── RENDER_URLS.md
+├── URLS_MICROSERVICIOS.md
 ├── EurekaServer/             (Puerto 8761 - Service Registry)
 ├── Gateway/                  (Puerto 8090 - API Gateway)
 ├── Cliente/                  (Puerto 8080 - incluye JWT)
@@ -395,6 +395,6 @@ Cada uno de los 10 microservicios sigue exactamente la misma estructura interna 
 
 ---
 
-## Guía de defensa
+## Repositorio GitHub
 
-Ver `DEFENSA.md` para la guía de estudio individual (qué se construyó, por qué, y cómo explicar cada decisión técnica en la defensa oral).
+[https://github.com/DiegoRobleM/Evaluacion-3-Fullstack-2026](https://github.com/DiegoRobleM/Evaluacion-3-Fullstack-2026)
