@@ -304,6 +304,8 @@ cd Mascota && mvn test
 
 Como respaldo del funcionamiento del sistema (sugerido por la coordinación de la asignatura), se recomienda adjuntar capturas de pantalla y/o un video corto mostrando las pruebas con Postman contra los endpoints principales, tanto en local como en Render.
 
+Las capturas están en la carpeta [`Evidencias/`](./Evidencias), numeradas en el orden en que se ejecutaron (login → CRUD por microservicio → casos de error de validación, "no encontrado" y "sin autorización").
+
 ---
 
 ## Endpoints por microservicio
@@ -573,6 +575,7 @@ veterinaria/
 ├── .gitignore
 ├── README.md
 ├── RENDER_DEPLOY.md            ← guía de redespliegue paso a paso en Render
+├── Evidencias/                 ← capturas de pantalla de las pruebas con Postman
 ├── EurekaServer/               (Puerto 8761 - Service Registry)
 ├── Gateway/                    (Puerto 8090 - API Gateway)
 ├── Cliente/                    (Puerto 8080 - incluye JWT)
