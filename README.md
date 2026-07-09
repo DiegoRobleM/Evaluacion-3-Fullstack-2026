@@ -1,6 +1,6 @@
 # Veterinaria — Arquitectura de Microservicios
 
-Proyecto de la asignatura **DSY1103 - Desarrollo FullStack 1**, Evaluación Parcial 3 (Encargo con Defensa Técnica).
+Proyecto de la asignatura **DSY1103 - Desarrollo FullStack 1**, presentado como **Examen Final Transversal (EFT) — Encargo con Defensa Técnica**.
 
 **Repositorio:** [https://github.com/DiegoRobleM/Evaluacion-3-Fullstack-2026](https://github.com/DiegoRobleM/Evaluacion-3-Fullstack-2026)
 
@@ -14,8 +14,6 @@ Proyecto de la asignatura **DSY1103 - Desarrollo FullStack 1**, Evaluación Parc
 | Vicente Perez        | Desarrollador |
 | Valentina Martinoli  | Desarrollador |
 | Diego Roble          | Desarrollador |
-
-Tablero Trello: gestionado en línea durante el desarrollo del proyecto.
 
 ---
 
