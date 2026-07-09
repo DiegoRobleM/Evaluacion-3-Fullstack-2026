@@ -57,6 +57,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
     }
 
+    // Maneja argumentos inválidos (ej. RUT o email duplicado)
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> manejarIllegalArgument(IllegalArgumentException ex,
+                                                                  HttpServletRequest request) {
+        log.warn("Error de argumento en ruta: {} - {}", request.getRequestURI(), ex.getMessage());
+
+        ErrorResponse respuesta = new ErrorResponse();
+        respuesta.setFecha(LocalDateTime.now());
+        respuesta.setEstado(HttpStatus.BAD_REQUEST.value());
+        respuesta.setError("Bad Request");
+        respuesta.setMensaje(ex.getMessage());
+        respuesta.setRuta(request.getRequestURI());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
+    }
+
     // Maneja errores generales
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> manejarExcepcionGeneral(Exception ex, HttpServletRequest request) {

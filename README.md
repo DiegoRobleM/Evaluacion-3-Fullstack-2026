@@ -75,6 +75,9 @@ FichasMedicas --WebClient--> Mascota --WebClient--> Cliente
 Citas --WebClient--> Mascota
       └------------> Trabajador
 Facturacion --WebClient--> Cliente
+      └------------------> Consultas
+      └------------------> Servicios
+Notificaciones --WebClient--> Cliente
 ```
 
 Todas las llamadas entre microservicios usan `WebClient` con balanceo de carga (`lb://nombre-servicio`), resuelto dinámicamente a través de Eureka — nunca se usan IPs ni puertos fijos en el código.
@@ -90,7 +93,7 @@ Todas las llamadas entre microservicios usan `WebClient` con balanceo de carga (
 - Bean Validation (JSR 380) con DTOs separados de las entidades
 - GlobalExceptionHandler con `@RestControllerAdvice` en todos los servicios
 - ResponseEntity con códigos HTTP adecuados en todos los endpoints
-- SLF4J para logs estructurados en Controller, Service y Repository
+- SLF4J para logs estructurados en Controller y Service
 - WebClient + Eureka (`lb://`) para comunicación entre microservicios
 - **Eureka Server** como registro central de los 10 microservicios + Gateway
 - **API Gateway** (Spring Cloud Gateway) como punto único de entrada
@@ -115,7 +118,7 @@ Todas las llamadas entre microservicios usan `WebClient` con balanceo de carga (
 
 ## Opción A — Ejecutar todo con Docker Compose (recomendado)
 
-Es la forma más simple: un solo comando levanta los 12 contenedores (MySQL + EurekaServer + 10 microservicios + Gateway). No se necesita Java, Maven ni Laragon.
+Es la forma más simple: un solo comando levanta los 13 contenedores (MySQL + EurekaServer + 10 microservicios + Gateway). No se necesita Java, Maven ni Laragon.
 
 ```bash
 # 1. (Opcional) Crear archivo de variables de entorno
@@ -270,7 +273,7 @@ Authorization: Bearer <token>
 
 ## Documentación interactiva (Swagger)
 
-Cada microservicio expone su propia documentación en `/swagger-ui.html`. El Gateway **no** agrega Swagger — hay que acceder directamente al microservicio.
+Cada microservicio expone su propia documentación en `/swagger-ui.html`. El Gateway **no** agrega Swagger — hay que acceder directamente al microservicio. El spec OpenAPI en JSON también está disponible en `/v3/api-docs` de cada microservicio (mismo host/puerto, cambiando la ruta).
 
 | Microservicio | Local | Producción |
 |---|---|---|
@@ -294,6 +297,12 @@ Cada microservicio tiene al menos una clase de test (JUnit 5 + Mockito) en `src/
 ```bash
 cd Mascota && mvn test
 ```
+
+---
+
+## Evidencia de pruebas
+
+Como respaldo del funcionamiento del sistema (sugerido por la coordinación de la asignatura), se recomienda adjuntar capturas de pantalla y/o un video corto mostrando las pruebas con Postman contra los endpoints principales, tanto en local como en Render.
 
 ---
 
@@ -564,8 +573,6 @@ veterinaria/
 ├── .gitignore
 ├── README.md
 ├── RENDER_DEPLOY.md            ← guía de redespliegue paso a paso en Render
-├── RENDER_URLS.md              ← tabla de URLs públicas en Render
-├── URLS_MICROSERVICIOS.md      ← referencia rápida de endpoints para Postman
 ├── EurekaServer/               (Puerto 8761 - Service Registry)
 ├── Gateway/                    (Puerto 8090 - API Gateway)
 ├── Cliente/                    (Puerto 8080 - incluye JWT)
